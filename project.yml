@@ -12,7 +12,7 @@ targets:
       - path: Elyra
         excludes: ["ZSign/zsign/**"]
       - path: Elyra/ZSign/zsign/src
-        excludes: ["main.cpp", "**/*.sh", "**/*.md", "**/iowin32.*", "**/miniunz.c", "**/minizip.c", "**/zlib/example.c", "**/zlib/minigzip.c", "**/zlib/test/**", "**/zlib/contrib/**", "**/zlib/win32/**"]
+        excludes: ["main.cpp", "zsign.cpp", "**/*.sh", "**/*.md", "**/iowin32.*", "**/miniunz.c", "**/minizip.c", "**/zlib/example.c", "**/zlib/minigzip.c", "**/zlib/test/**", "**/zlib/contrib/**", "**/zlib/win32/**"]
     dependencies:
       - package: ZIPFoundation
       - package: OpenSSL
