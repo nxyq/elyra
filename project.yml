@@ -28,11 +28,3 @@ targets:
       INFOPLIST_KEY_UIFileSharingEnabled: YES
       INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
-    info:
-      properties:
-        CFBundleDocumentTypes:
-          - CFBundleTypeName: iOS App Archive
-            CFBundleTypeRole: Viewer
-            LSHandlerRank: Alternate
-            LSItemContentTypes:
-              - com.apple.itunes.ipa
