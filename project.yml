@@ -23,6 +23,12 @@ targets:
       - package: NIOSSL
         product: NIOSSL
       - sdk: libz.tbd
+    info:
+      properties:
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: iOS App Archive
+            LSItemContentTypes: [com.apple.itunes.ipa]
+            LSHandlerRank: Owner
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: nya.elyra.ps
       SWIFT_OBJC_BRIDGING_HEADER: Elyra/ZSign/Elyra-Bridging-Header.h
@@ -34,4 +40,3 @@ targets:
       INFOPLIST_KEY_UIFileSharingEnabled: YES
       INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
-      INFOPLIST_KEY_CFBundleDocumentTypes: [{ CFBundleTypeName: "iOS App Archive", LSItemContentTypes: ["com.apple.itunes.ipa"], LSHandlerRank: "Owner" }]
