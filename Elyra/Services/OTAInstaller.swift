@@ -31,7 +31,7 @@ final class OTAInstaller: ObservableObject {
         let pack = try await loadServerPack()
         let commonName = pack.info.domains.commonName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !commonName.isEmpty,
-              let hostURL = URL(string: "https://\(commonName)") else {
+              URL(string: "https://\(commonName)")?.host != nil else {
             throw failure("The installation certificate pack has an invalid host name.")
         }
 
@@ -79,17 +79,17 @@ final class OTAInstaller: ObservableObject {
         ]
         let manifestData = try PropertyListSerialization.data(fromPropertyList: manifest, format: .xml, options: 0)
 
-        app.get(manifestPath) { _ -> Response in
+        app.get(.constant("\(token).plist")) { _ -> Response in
             var headers = HTTPHeaders()
             headers.add(name: .contentType, value: "application/xml")
             return Response(status: .ok, headers: headers, body: .init(data: manifestData))
         }
-        app.get(packagePath) { req in
+        app.get(.constant("\(token).ipa")) { req in
             req.fileio.streamFile(at: ipaPath)
         }
 
         do {
-            try await app.start()
+            try await app.startup()
         } catch {
             try? await app.asyncShutdown()
             try? FileManager.default.removeItem(at: work)
@@ -108,7 +108,6 @@ final class OTAInstaller: ObservableObject {
             throw failure("Could not create the iOS installation link.")
         }
         await UIApplication.shared.open(installURL)
-        _ = hostURL
         status = "Install request sent to iOS"
     }
 
