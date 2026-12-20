@@ -1,0 +1,28 @@
+name: Build Elyra IPA
+on:
+  push: { branches: [main], tags: ['v*'] }
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-26   # needs the iOS 26 SDK for Liquid Glass APIs
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: ./setup.sh && xcodegen
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -project Elyra.xcodeproj -scheme Elyra -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        run: |
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Elyra.app Payload/
+          zip -qry Elyra-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: Elyra-unsigned-ipa, path: Elyra-unsigned.ipa }
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with: { files: Elyra-unsigned.ipa }

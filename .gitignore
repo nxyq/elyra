@@ -1,0 +1,6 @@
+Elyra.xcodeproj
+build/
+Payload/
+*.ipa
+Elyra/ZSign/zsign/
+.DS_Store
