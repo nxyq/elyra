@@ -6,16 +6,21 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-26   # needs the iOS 26 SDK for Liquid Glass APIs
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
       - run: ./setup.sh && xcodegen
       - name: Build (unsigned)
         run: |
+          set -o pipefail
           xcodebuild -project Elyra.xcodeproj -scheme Elyra -configuration Release \
             -sdk iphoneos -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee build.log || {
+            echo "=========== ERRORS ==========="
+            grep -E "error:" build.log | sort -u
+            exit 1
+          }
       - name: Package IPA
         run: |
           mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Elyra.app Payload/
