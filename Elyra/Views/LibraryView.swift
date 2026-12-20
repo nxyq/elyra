@@ -145,7 +145,8 @@ struct LibraryView: View {
             Spacer(minLength: 4)
             if signed {
                 Button { shareURL = file.url } label: {
-                    Image(systemName: "square.and.arrow.up").font(.headline).padding(9)
+                    Label("Install / Export", systemImage: "square.and.arrow.up")
+                        .font(.caption.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 7)
                 }.buttonStyle(.bordered).tint(.white)
             } else {
                 Button { signing = [file] } label: {
