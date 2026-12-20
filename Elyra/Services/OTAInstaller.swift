@@ -79,12 +79,12 @@ final class OTAInstaller: ObservableObject {
         ]
         let manifestData = try PropertyListSerialization.data(fromPropertyList: manifest, format: .xml, options: 0)
 
-        app.get(manifestPath) { _ async throws -> Response in
+        app.get(manifestPath) { _ -> Response in
             var headers = HTTPHeaders()
             headers.add(name: .contentType, value: "application/xml")
             return Response(status: .ok, headers: headers, body: .init(data: manifestData))
         }
-        app.get(packagePath) { req async throws -> Response in
+        app.get(packagePath) { req in
             req.fileio.streamFile(at: ipaPath)
         }
 
