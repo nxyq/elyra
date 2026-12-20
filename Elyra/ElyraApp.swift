@@ -14,6 +14,7 @@ struct ElyraApp: App {
                 SettingsView().tabItem { Label("Settings", systemImage: "gearshape") }
             }
             .environmentObject(certs).environmentObject(sources).environmentObject(library)
+            .onOpenURL { url in library.importIPA(url) }
             .tint(Theme.flare)
             .preferredColorScheme(.dark)
         }
