@@ -32,10 +32,8 @@ enum Signer {
 
         progress("Signing…")
         let bid = (info["CFBundleIdentifier"] as? String) ?? ""
-        var e: NSError?
-        let ok = ZsignBridge.signApp(atPath: app.path, p12: store.p12(cert).path, prov: store.prov(cert).path,
-                                     password: store.password(cert), bundleID: bid, error: &e)
-        guard ok else { throw e ?? err("Signing failed") }
+        try ZsignBridge.signApp(atPath: app.path, p12: store.p12(cert).path, prov: store.prov(cert).path,
+                                     password: store.password(cert), bundleID: bid)
 
         progress("Packaging…")
         let name = (info["CFBundleDisplayName"] as? String ?? app.deletingPathExtension().lastPathComponent)
