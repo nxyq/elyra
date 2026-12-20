@@ -3,6 +3,8 @@ options: { bundleIdPrefix: nya.elyra }
 packages:
   ZIPFoundation: { url: https://github.com/weichsel/ZIPFoundation, from: 0.9.19 }
   OpenSSL: { url: https://github.com/krzyzanowskim/OpenSSL, from: 3.3.0 }
+  Vapor: { url: https://github.com/vapor/vapor, from: 4.104.0 }
+  NIOSSL: { url: https://github.com/apple/swift-nio-ssl, from: 2.29.3 }
 targets:
   Elyra:
     type: application
@@ -16,6 +18,10 @@ targets:
     dependencies:
       - package: ZIPFoundation
       - package: OpenSSL
+      - package: Vapor
+        product: Vapor
+      - package: NIOSSL
+        product: NIOSSL
       - sdk: libz.tbd
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: nya.elyra.ps
@@ -28,3 +34,4 @@ targets:
       INFOPLIST_KEY_UIFileSharingEnabled: YES
       INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_CFBundleDocumentTypes: [{ CFBundleTypeName: "iOS App Archive", LSItemContentTypes: ["com.apple.itunes.ipa"], LSHandlerRank: "Owner" }]
