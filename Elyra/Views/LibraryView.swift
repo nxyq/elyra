@@ -7,6 +7,9 @@ struct LibraryView: View {
     @State private var signing: [IPAFile] = []
     @State private var shareURL: URL?
     @State private var query = ""
+    @StateObject private var ota = OTAInstaller()
+    @State private var installError: String?
+
 
     private var filteredFiles: [IPAFile] {
         lib.files.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
@@ -59,6 +62,9 @@ struct LibraryView: View {
             }
             .navigationTitle("Elyra")
             .navigationBarTitleDisplayMode(.large)
+            .alert("OTA install failed", isPresented: Binding(get: { installError != nil }, set: { if !$0 { installError = nil } })) {
+                Button("OK", role: .cancel) { installError = nil }
+            } message: { Text(installError ?? "") }
             .searchable(text: $query, prompt: "Search your library")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -144,10 +150,21 @@ struct LibraryView: View {
             }
             Spacer(minLength: 4)
             if signed {
-                Button { shareURL = file.url } label: {
-                    Label("Export IPA", systemImage: "square.and.arrow.up")
-                        .font(.caption.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 7)
-                }.buttonStyle(.bordered).tint(.white)
+                VStack(spacing: 6) {
+                    Button {
+                        Task {
+                            do { try await ota.install(file.url) }
+                            catch { installError = error.localizedDescription }
+                        }
+                    } label: {
+                        Label("Install", systemImage: "arrow.down.app")
+                            .font(.caption.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 6)
+                    }.buttonStyle(.borderedProminent).tint(Theme.flare)
+                    Button { shareURL = file.url } label: {
+                        Label("Export", systemImage: "square.and.arrow.up")
+                            .font(.caption.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 6)
+                    }.buttonStyle(.bordered).tint(.white)
+                }
             } else {
                 Button { signing = [file] } label: {
                     Text("Sign").font(.caption.weight(.bold)).padding(.horizontal, 13).padding(.vertical, 8)
