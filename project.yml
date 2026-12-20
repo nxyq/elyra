@@ -24,6 +24,7 @@ targets:
         product: NIOSSL
       - sdk: libz.tbd
     info:
+      path: Elyra/Info.plist
       properties:
         CFBundleDocumentTypes:
           - CFBundleTypeName: iOS App Archive
