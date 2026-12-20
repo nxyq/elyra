@@ -243,8 +243,8 @@ struct BatchSignSheet: View {
                 }
                 if !failures.isEmpty {
                     Section("Failed (\(failures.count))") {
-                        ForEach(Array(failures.enumerated()), id: \.offset) { _, failure in
-                            Text(failure).font(.caption).foregroundStyle(.red)
+                        ForEach(Array(failures.enumerated()), id: \.offset) { item in
+                            Text(item.element).font(.caption).foregroundStyle(.red)
                         }
                     }
                 }
