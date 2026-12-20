@@ -5,10 +5,11 @@ struct SignOptions {
     var bundleID: String?
     var displayName: String?
     var version: String?
+    var compressOutput: Bool = true
 }
 
 enum Signer {
-    /// Unzip -> patch Info.plist -> sign with zsign -> rezip. Returns the signed IPA URL.
+    /// Unzip -> patch Info.plist -> sign with zsign -> package the signed app as an IPA.
     static func sign(ipa: URL, cert: SignCert, store: CertificateStore, options: SignOptions,
                      progress: @escaping (String) -> Void) async throws -> URL {
         let fm = FileManager.default
@@ -33,14 +34,19 @@ enum Signer {
         progress("Signing…")
         let bid = (info["CFBundleIdentifier"] as? String) ?? ""
         try ZsignBridge.signApp(atPath: app.path, p12: store.p12(cert).path, prov: store.prov(cert).path,
-                                     password: store.password(cert), bundleID: bid)
+                                password: store.password(cert), bundleID: bid)
 
-        progress("Packaging…")
-        let name = (info["CFBundleDisplayName"] as? String ?? app.deletingPathExtension().lastPathComponent)
-        let out = Store.signed.appendingPathComponent("\(name)-signed.ipa")
+        progress(options.compressOutput ? "Compressing signed IPA…" : "Packaging signed IPA…")
+        let displayName = (info["CFBundleDisplayName"] as? String ?? app.deletingPathExtension().lastPathComponent)
+        let safeName = displayName.replacingOccurrences(of: "/", with: "-")
+        let out = Store.signed.appendingPathComponent("\(safeName)-signed.ipa")
         try? fm.removeItem(at: out)
-        try fm.zipItem(at: payload, to: out, shouldKeepParent: true, compressionMethod: .deflate)
+        try fm.zipItem(at: payload, to: out, shouldKeepParent: true,
+                       compressionMethod: options.compressOutput ? .deflate : .none)
         return out
     }
-    private static func err(_ m: String) -> NSError { NSError(domain: "Elyra", code: 3, userInfo: [NSLocalizedDescriptionKey: m]) }
+
+    private static func err(_ m: String) -> NSError {
+        NSError(domain: "Elyra", code: 3, userInfo: [NSLocalizedDescriptionKey: m])
+    }
 }
